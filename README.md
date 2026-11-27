@@ -11,14 +11,15 @@
 
 ## Introduction
 
-In this lab, you will build a **Read-Only RESTful API** to serve a list of products. The API will allow users to:
+This project is a **Read-Only RESTful API** for Flatiron Cars and a sample product catalog. It lets users:
 
-- Access a homepage route with a welcome message
+- Get a Flatiron Cars welcome message at `/`
+- Check whether a car model is in the fleet using `/<model>`
 - Retrieve all products via `GET /products`
 - Fetch a specific product using `GET /products/<id>`
 - Filter products by category using a query string (`/products?category=books`)
 
-You’ll simulate a product catalog using an in-memory list of dictionaries, format all responses as JSON, and follow best practices for route design and error handling.
+The model lookup recognizes `Model S`, `Model 3`, `Model X`, and `Model Y`. Responses are JSON, and unknown product IDs return `404`.
 
 ## API Summary
 
@@ -30,6 +31,7 @@ This read-only API returns a welcome message, lists products, filters the list b
 | `GET` | `/products` | Return all products |
 | `GET` | `/products?category=books` | Filter products by category |
 | `GET` | `/products/2` | Return the product with ID `2` |
+| `GET` | `/Model%20S` | Check whether Model S is in the fleet |
 
 ## Setup Instructions
 
@@ -69,9 +71,10 @@ pip install flask
 
 ### Task 1: Define the Problem
 
-You’re building a basic product catalog API. It should:
+The app serves car fleet and product catalog information. It should:
 
-- Display a welcome message at `/`
+- Display `Welcome to Flatiron Cars!` at `/`
+- Check a model name against the existing car fleet at `/<model>`
 - Serve all products with `GET /products`
 - Retrieve individual products via `GET /products/<id>`
 - Filter products by category using a query string (e.g. `/products?category=books`)
@@ -91,27 +94,7 @@ The Flask API should:
 
 ### Task 3: Develop the Code
 
-Create `app.py` and start with the following structure:
-
-```python
-from flask import Flask, jsonify, request
-
-app = Flask(__name__)
-
-# Mock data
-products = [
-    {"id": 1, "name": "Laptop", "price": 899.99, "category": "electronics"},
-    {"id": 2, "name": "Book", "price": 14.99, "category": "books"},
-    {"id": 3, "name": "Desk", "price": 199.99, "category": "furniture"},
-]
-
-# TODO: Implement homepage route that returns a welcome message
-# TODO: Implement GET /products route that returns all products or filters by category
-# TODO: Implement GET /products/<id> route that returns a product by ID or 404
-
-if __name__ == "__main__":
-    app.run(debug=True)
-```
+The Flask routes are implemented in `app.py`. The car route checks the requested model against `existing_models`; product routes provide listing, category filtering, and ID lookup.
 
 ---
 
@@ -127,9 +110,18 @@ In another terminal, try these requests:
 
 ```bash
 curl http://localhost:5000/
+curl "http://localhost:5000/Model%20S"
+curl http://localhost:5000/Cybertruck
 curl http://localhost:5000/products
 curl http://localhost:5000/products/2
 curl "http://localhost:5000/products?category=books"
+```
+
+The car routes return these JSON messages:
+
+```json
+{"message": "Flatiron Model S is in our fleet!"}
+{"message": "No models called Cybertruck exists in our catalog."}
 ```
 
 The category request returns a JSON array, for example:
@@ -148,15 +140,16 @@ An unknown product ID (for example, `/products/99`) returns status `404` and:
 
 ---
 
+## Screenshot
+
+![Flatiron Cars model lookup returning a JSON response](flatiron-cars-model-response.png)
+
 ## Best Practices
 
 - Use plural nouns for collection routes (e.g., `/products`)
-- Normalize input (e.g., `.lower()`) when filtering by query string
 - Use `jsonify()` for all responses
-- Return:
-  - `200 OK` for successful GET requests
-  - `404 Not Found` if a product ID doesn’t exist
-- Include inline comments to explain your logic
+- Return `200 OK` for successful GET requests and `404 Not Found` for an unknown product ID
+- Include route comments explaining their purpose
 
 ---
 

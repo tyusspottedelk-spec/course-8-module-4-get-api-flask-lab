@@ -2,16 +2,25 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
+existing_models = ["Model S", "Model 3", "Model X", "Model Y"]
+
 products = [
     {"id": 1, "name": "Laptop", "price": 899.99, "category": "electronics"},
     {"id": 2, "name": "Book", "price": 14.99, "category": "books"},
     {"id": 3, "name": "Desk", "price": 199.99, "category": "furniture"},
 ]
 
-# Return a welcome message for the API root.
+# Welcome visitors to Flatiron Cars.
 @app.route("/", methods=["GET"])
 def home():
-    return jsonify({"message": "Welcome to the product catalog API!"})
+    return jsonify({"message": "Welcome to Flatiron Cars!"})
+
+# Look up a model name in the Flatiron Cars fleet.
+@app.route("/<model>", methods=["GET"])
+def get_model(model):
+    if model in existing_models:
+        return jsonify({"message": f"Flatiron {model} is in our fleet!"})
+    return jsonify({"message": f"No models called {model} exists in our catalog."})
 
 # List all products, optionally filtering by the category query parameter.
 @app.route("/products", methods=["GET"])

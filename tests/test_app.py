@@ -8,7 +8,17 @@ def client():
 def test_homepage(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "welcome" in response.get_json()["message"].lower()
+    assert response.get_json()["message"] == "Welcome to Flatiron Cars!"
+
+def test_existing_car_model(client):
+    response = client.get("/Model%20S")
+    assert response.status_code == 200
+    assert response.get_json()["message"] == "Flatiron Model S is in our fleet!"
+
+def test_unknown_car_model(client):
+    response = client.get("/Cybertruck")
+    assert response.status_code == 200
+    assert response.get_json()["message"] == "No models called Cybertruck exists in our catalog."
 
 def test_get_all_products(client):
     response = client.get("/products")

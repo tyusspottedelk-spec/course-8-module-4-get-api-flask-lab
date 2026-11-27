@@ -20,6 +20,17 @@ In this lab, you will build a **Read-Only RESTful API** to serve a list of produ
 
 You’ll simulate a product catalog using an in-memory list of dictionaries, format all responses as JSON, and follow best practices for route design and error handling.
 
+## API Summary
+
+This read-only API returns a welcome message, lists products, filters the list by category, and looks up a product by ID. Successful requests return JSON with status `200`; an unknown product ID returns a JSON error with status `404`.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Return a welcome message |
+| `GET` | `/products` | Return all products |
+| `GET` | `/products?category=books` | Filter products by category |
+| `GET` | `/products/2` | Return the product with ID `2` |
+
 ## Setup Instructions
 
 ### Fork and Clone the Repository
@@ -112,12 +123,28 @@ Start the Flask development server:
 python app.py
 ```
 
-Test your endpoints using your browser, Postman, or curl:
+In another terminal, try these requests:
 
-- `GET http://localhost:5000/`
-- `GET http://localhost:5000/products`
-- `GET http://localhost:5000/products/2`
-- `GET http://localhost:5000/products?category=books`
+```bash
+curl http://localhost:5000/
+curl http://localhost:5000/products
+curl http://localhost:5000/products/2
+curl "http://localhost:5000/products?category=books"
+```
+
+The category request returns a JSON array, for example:
+
+```json
+[
+  {"id": 2, "name": "Book", "price": 14.99, "category": "books"}
+]
+```
+
+An unknown product ID (for example, `/products/99`) returns status `404` and:
+
+```json
+{"error": "Product not found"}
+```
 
 ---
 

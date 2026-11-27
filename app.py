@@ -8,10 +8,12 @@ products = [
     {"id": 3, "name": "Desk", "price": 199.99, "category": "furniture"},
 ]
 
+# Return a welcome message for the API root.
 @app.route("/", methods=["GET"])
 def home():
     return jsonify({"message": "Welcome to the product catalog API!"})
 
+# List all products, optionally filtering by the category query parameter.
 @app.route("/products", methods=["GET"])
 def get_products():
     category = request.args.get("category")
@@ -24,6 +26,7 @@ def get_products():
         return jsonify(filtered_products)
     return jsonify(products)
 
+# Return one product by ID, or a JSON 404 response when it does not exist.
 @app.route("/products/<int:id>", methods=["GET"])
 def get_product_by_id(id):
     product = next((product for product in products if product["id"] == id), None)
